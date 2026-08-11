@@ -6,22 +6,22 @@
 
 `meact-screenshot` 是 `MeactShotNote` 的开源仓库：一款把截图直接交付给 Agent 的 macOS 菜单栏工具。它能自动拾取 x.com、微博、Product Hunt、知乎和 Reddit 的内容区域，也支持区域截屏、长截屏和本地 OCR；完成截图后，可将图片发送到你配置的 API。自动拾取和 OCR 在 Mac 本机完成，不读取网页 DOM，也不依赖云端识别；只有你完成截图并配置了上传地址时，图片才会发送。
 
-[访问官网](https://meact-screenshot.vercel.app/) · [查看安装说明](website/doc/install.md)
+[访问官网](https://meact-screenshot.vercel.app/) · [下载最新版本](https://github.com/liuzhuang/meact-screenshot/releases/latest) · [查看安装说明](website/doc/install.md)
 
 **Screenshot utility · Hand captures to your Agent**
 
 `meact-screenshot` is the open-source repository for `MeactShotNote`, a macOS menu bar app that picks content regions on supported social sites, captures regions or scrolling pages, runs OCR locally, and can send the finished image to an API you configure. Region picking and OCR stay on your Mac; an image is sent only after you finish the capture and configure an upload URL.
 
-[Website](https://meact-screenshot.vercel.app/) · [Installation guide](website/doc/install.md)
+[Website](https://meact-screenshot.vercel.app/) · [Download latest release](https://github.com/liuzhuang/meact-screenshot/releases/latest) · [Installation guide](website/doc/install.md)
 
 ## 中文
 
 ### 下载与安装
 
-1. 从 GitHub Releases 下载最新的 `MeactShotNote.dmg`。
+1. 从 [GitHub Releases](https://github.com/liuzhuang/meact-screenshot/releases/latest) 下载最新的 `MeactShotNote.dmg`。当前版本仅支持 Apple Silicon 和 macOS 26.2+。
 2. 打开 DMG，把 `MeactShotNote.app` 拖到 `Applications`。
-3. 当前发布包未签名、未公证，因为项目暂时没有 Apple Developer 账号。首次运行时请在 Finder 里右键 `MeactShotNote.app`，选择“打开”，再确认打开。
-4. 首次截屏时，在系统设置里授予 Screen Recording 权限。
+3. DMG 未使用 Apple Developer ID 签名；App 仅使用 ad-hoc 签名，且未经过 Apple 公证。首次运行时请在 Finder 里右键 `MeactShotNote.app`，选择“打开”，再确认打开；如果仍被阻止，请在「系统设置 → 隐私与安全性 → 安全性」中选择「仍要打开」。
+4. 首次截屏时，在「系统设置 → 隐私与安全性 → 屏幕与系统音频录制」中启用 MeactShotNote，然后重新启动应用。
 
 ### 功能
 
@@ -109,10 +109,10 @@ scripts/                  本地开发、测试和打包脚本
 
 ### Download And Install
 
-1. Download the latest `MeactShotNote.dmg` from GitHub Releases.
+1. Download the latest `MeactShotNote.dmg` from [GitHub Releases](https://github.com/liuzhuang/meact-screenshot/releases/latest). The current build requires Apple Silicon and macOS 26.2+.
 2. Open the DMG and drag `MeactShotNote.app` to `Applications`.
-3. Current release builds are unsigned and not notarized because the project does not have an Apple Developer account yet. On first launch, right-click `MeactShotNote.app` in Finder, choose "Open", then confirm.
-4. Grant Screen Recording permission in System Settings the first time you capture the screen.
+3. The DMG is not Developer ID signed; the app uses an ad-hoc signature and is not notarized. On first launch, right-click `MeactShotNote.app` in Finder and choose "Open". If macOS still blocks it, use "Open Anyway" under System Settings → Privacy & Security → Security.
+4. Before the first capture, enable MeactShotNote under System Settings → Privacy & Security → Screen & System Audio Recording, then restart the app.
 
 ### Features
 

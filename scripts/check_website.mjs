@@ -5,9 +5,12 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const websiteRoot = resolve(repoRoot, "website");
-const [html, css] = await Promise.all([
+const [html, css, installGuide, readme, releaseWorkflow] = await Promise.all([
   readFile(resolve(websiteRoot, "index.html"), "utf8"),
   readFile(resolve(websiteRoot, "styles.css"), "utf8"),
+  readFile(resolve(websiteRoot, "doc/install.md"), "utf8"),
+  readFile(resolve(repoRoot, "README.md"), "utf8"),
+  readFile(resolve(repoRoot, ".github/workflows/release.yml"), "utf8"),
 ]);
 
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -86,6 +89,37 @@ assert.match(html, /Core ML · 本机推理/);
 assert.match(html, /class="section model-section viewport-section"/);
 assert.doesNotMatch(html, /class="model-proof"/);
 
+const releasePage =
+  "https://github.com/liuzhuang/meact-screenshot/releases/latest";
+const latestDmg = `${releasePage}/download/MeactShotNote.dmg`;
+const latestChecksum = `${latestDmg}.sha256`;
+assert.ok(html.includes(releasePage));
+assert.ok(readme.includes(releasePage));
+assert.ok(installGuide.includes(releasePage));
+assert.ok(installGuide.includes(latestDmg));
+assert.ok(installGuide.includes(latestChecksum));
+assert.doesNotMatch(
+  `${html}\n${installGuide}`,
+  /首个公开安装包正在准备中|尚未发布|没有可公开下载的 DMG/,
+);
+
+for (const phrase of [
+  "Apple Developer ID",
+  "ad-hoc",
+  "未经过 Apple 公证",
+  "右键",
+  "仍要打开",
+  "屏幕与系统音频录制",
+  "重新启动",
+]) {
+  assert.ok(installGuide.includes(phrase), `missing install guidance: ${phrase}`);
+}
+
+assert.match(releaseWorkflow, /--auto-region-logs off/);
+assert.match(releaseWorkflow, /hdiutil verify/);
+assert.match(releaseWorkflow, /shasum -a 256 -c/);
+assert.match(releaseWorkflow, /--verify-tag/);
+
 const examples = [...html.matchAll(/data-src="([^"]+)"/g)].map(
   ([, source]) => source,
 );
@@ -95,5 +129,5 @@ await Promise.all(
 );
 
 console.log(
-  "website check passed: themes, responsive CSS, scripts, and examples",
+  "website check passed: themes, responsive CSS, scripts, examples, and release guidance",
 );

@@ -5,24 +5,119 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
+  actions: read
   contents: write
 
 jobs:
   dmg:
-    name: Build unsigned DMG
+    name: Build and publish Apple Silicon DMG
     runs-on: macos-26
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate tag, source commit, app version, and CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Release tags must use vX.Y.Z (got: $GITHUB_REF_NAME)" >&2
+            exit 1
+          fi
+          tag_version="${BASH_REMATCH[1]}"
+          release_commit="$(git rev-list -n 1 "$GITHUB_REF_NAME")"
+
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$release_commit" refs/remotes/origin/main || {
+            echo "Release tag must point to a commit on main" >&2
+            exit 1
+          }
+
+          project="macosApp/MeactShotNote/MeactShotNote.xcodeproj"
+          settings="$(xcodebuild -project "$project" -scheme MeactShotNote -configuration Release -showBuildSettings)"
+          app_version="$(awk -F ' = ' '/^[[:space:]]*MARKETING_VERSION = / { print $2; exit }' <<<"$settings")"
+          build_number="$(awk -F ' = ' '/^[[:space:]]*CURRENT_PROJECT_VERSION = / { print $2; exit }' <<<"$settings")"
+
+          [[ "$tag_version" == "$app_version" ]] || {
+            echo "Tag version $tag_version does not match MARKETING_VERSION $app_version" >&2
+            exit 1
+          }
+          [[ "$build_number" =~ ^[1-9][0-9]*$ ]] || {
+            echo "CURRENT_PROJECT_VERSION must be a positive integer (got: $build_number)" >&2
+            exit 1
+          }
+
+          ci_conclusion="$(
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+              -f head_sha="$release_commit" \
+              -f event=push \
+              -f per_page=1 \
+              --jq '.workflow_runs[0].conclusion // ""'
+          )"
+          [[ "$ci_conclusion" == "success" ]] || {
+            echo "The tagged commit must have a successful main CI run (got: ${ci_conclusion:-none})" >&2
+            exit 1
+          }
+
+          xcodebuild -version
+          echo "Releasing MeactShotNote $app_version ($build_number) from $release_commit"
+
       - name: Build DMG
-        run: scripts/package-release.sh --build --product-name MeactShotNote --out-dir dist/macos-release
+        run: scripts/package-release.sh --build --auto-region-logs off --product-name MeactShotNote --out-dir dist/macos-release
+
+      - name: Verify release assets
+        run: |
+          set -euo pipefail
+
+          dmg="dist/macos-release/MeactShotNote.dmg"
+          checksum="dist/macos-release/MeactShotNote.dmg.sha256"
+          test -s "$dmg"
+          test -s "$checksum"
+          hdiutil verify "$dmg"
+          (cd "$(dirname "$dmg")" && shasum -a 256 -c "$(basename "$checksum")")
+
+          mount_dir="$(mktemp -d)"
+          trap 'hdiutil detach "$mount_dir" -quiet >/dev/null 2>&1 || true; rmdir "$mount_dir" >/dev/null 2>&1 || true' EXIT
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount_dir" -quiet
+
+          app="$mount_dir/MeactShotNote.app"
+          test -d "$app"
+          test -L "$mount_dir/Applications"
+          codesign --verify --deep --strict "$app"
+          [[ "$(lipo -archs "$app/Contents/MacOS/MeactShotNote")" == "arm64" ]]
+          [[ "$(plutil -extract AutoRegionDiagnosticsEnabled raw "$app/Contents/Info.plist")" == "false" ]]
+
+          hdiutil detach "$mount_dir" -quiet
+          rmdir "$mount_dir"
+          trap - EXIT
+
       - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
+          RELEASE_NOTES: |
+            ## 安装提示
+
+            - 当前 DMG 仅适用于 Apple Silicon（arm64）和 macOS 26.2 及以上版本。
+            - DMG 未使用 Apple Developer ID 签名；App 仅使用 ad-hoc 签名，且未经过 Apple 公证。
+            - 首次启动请在 Finder 的「应用程序」中右键 MeactShotNote，选择「打开」。如果仍被阻止，请前往「系统设置 → 隐私与安全性 → 安全性」选择「仍要打开」。
+            - 下载 `.dmg.sha256` 后，可在同一目录运行 `shasum -a 256 -c MeactShotNote.dmg.sha256` 校验安装包。
         run: |
           gh release create "$TAG_NAME" \
-            dist/macos-release/MeactShotNote.dmg \
-            dist/macos-release/MeactShotNote.dmg.sha256 \
-            --title "$TAG_NAME" \
-            --notes "Unsigned macOS DMG. On first launch, right-click MeactShotNote.app in Finder and choose Open."
+            "dist/macos-release/MeactShotNote.dmg#MeactShotNote for Apple Silicon (arm64)" \
+            "dist/macos-release/MeactShotNote.dmg.sha256#SHA-256 checksum" \
+            --title "MeactShotNote $TAG_NAME" \
+            --notes "$RELEASE_NOTES" \
+            --generate-notes \
+            --latest \
+            --verify-tag
