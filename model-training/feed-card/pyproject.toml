@@ -10,6 +10,7 @@ readme = "README.md"
 license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.10"
 dependencies = [
+  "numpy>=1.26",
   "Pillow>=9.1",
 ]
 classifiers = [
@@ -20,7 +21,6 @@ classifiers = [
 
 [project.optional-dependencies]
 train = [
-  "numpy>=1.26",
   "ultralytics>=8.2",
   "onnx>=1.16,<1.18; platform_system == 'Darwin'",
   "onnx>=1.16; platform_system != 'Darwin'",
