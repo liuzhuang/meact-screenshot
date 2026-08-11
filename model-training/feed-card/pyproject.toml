@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feed-card-dataset"
+version = "0.1.0"
+description = "Build YOLO datasets from synchronized Chrome screenshots and DOM geometry."
+readme = "README.md"
+license = { text = "AGPL-3.0-only" }
+requires-python = ">=3.10"
+dependencies = [
+  "Pillow>=9.1",
+]
+classifiers = [
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3 :: Only",
+]
+
+[project.optional-dependencies]
+train = [
+  "numpy>=1.26",
+  "ultralytics>=8.2",
+  "onnx>=1.16,<1.18; platform_system == 'Darwin'",
+  "onnx>=1.16; platform_system != 'Darwin'",
+  "onnxruntime>=1.18",
+  "coremltools>=9.0; platform_system == 'Darwin' and python_version <= '3.13'",
+]
+
+[project.scripts]
+feed-card-collect = "feed_card_dataset.collector:main"
+feed-card-collect-matrix = "feed_card_dataset.matrix_collector:main"
+feed-card-capture = "feed_card_dataset.capture:main"
+feed-card-label = "feed_card_dataset.yolo_labels:main"
+feed-card-audit = "feed_card_dataset.dataset_auditor:main"
+feed-card-delete = "feed_card_dataset.dataset_deleter:main"
+feed-card-qc = "feed_card_dataset.semantic_qc:main"
+feed-card-label-studio = "feed_card_dataset.label_studio_export:main"
+feed-card-label-studio-merge = "feed_card_dataset.label_studio_merge:main"
+feed-card-prepare = "feed_card_dataset.prepare_dataset:main"
+feed-card-train = "feed_card_dataset.model_pipeline:train_main"
+feed-card-evaluate = "feed_card_dataset.model_pipeline:evaluate_main"
+feed-card-export = "feed_card_dataset.model_pipeline:export_main"
+feed-card-predict = "feed_card_dataset.onnx_inference:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+feed_card_dataset = ["dom_extractor.js"]

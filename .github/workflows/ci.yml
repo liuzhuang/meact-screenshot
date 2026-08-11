@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  stitcherkit:
+    name: StitcherKit tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        run: scripts/run_stitcher_test.sh
+
+  feed-card:
+    name: Feed card tests (Python ${{ matrix.python-version }})
+    runs-on: macos-26
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: model-training/feed-card
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Check CLI entry points
+        run: |
+          feed-card-collect --help
+          feed-card-collect-matrix --help
+          feed-card-audit --help
+          feed-card-delete --help

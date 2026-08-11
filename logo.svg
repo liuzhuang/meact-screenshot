@@ -1,0 +1,17 @@
+<svg width="200" height="200" viewBox="42 42 116 116" xmlns="http://www.w3.org/2000/svg">
+  <!-- Concept 3: Abstract Memory Loop (Refined for better visibility) -->
+
+  <!-- The main loop shape - scaled up and stroke thickened -->
+  <path d="M50,100 Q50,50 100,50 T150,100 T100,150 T50,100"
+        fill="none" stroke="#d97757" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Subtle inner node/spark - slightly larger -->
+  <circle cx="100" cy="100" r="14" fill="#141413" />
+  <circle cx="100" cy="100" r="6" fill="#faf9f5" />
+
+  <!-- Node points on the loop - placed more centrally -->
+  <circle cx="50" cy="100" r="7" fill="#141413" />
+  <circle cx="150" cy="100" r="7" fill="#141413" />
+  <circle cx="100" cy="50" r="7" fill="#141413" />
+  <circle cx="100" cy="150" r="7" fill="#141413" />
+</svg>

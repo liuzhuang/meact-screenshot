@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MeactShotNote｜将截图交付给你的 Agent</title>
+    <meta
+      name="description"
+      content="macOS 截屏工具。自动拾取常用社交网站的内容区域，截图完成后上传到你配置的 Agent API；也支持区域截屏、长截屏和文字识别。"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      document.documentElement.classList.add("js");
+
+      try {
+        const savedTheme = localStorage.getItem("meactshotnote-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+
+        const isDark =
+          savedTheme === "dark" ||
+          (savedTheme !== "light" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.querySelector('meta[name="theme-color"]').content = isDark
+          ? "#000000"
+          : "#ffffff";
+      } catch {
+        // The CSS media query remains the source of truth when storage is unavailable.
+      }
+    </script>
+    <link rel="canonical" href="https://note-screenshot.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="MeactShotNote" />
+    <meta property="og:url" content="https://note-screenshot.vercel.app/" />
+    <meta property="og:title" content="MeactShotNote｜将截图交付给你的 Agent" />
+    <meta
+      property="og:description"
+      content="自动拾取社交网站内容区域，并把截图上传到你配置的 Agent API。"
+    />
+    <meta
+      property="og:image"
+      content="https://note-screenshot.vercel.app/assets/example/x.png"
+    />
+    <meta property="og:image:width" content="3436" />
+    <meta property="og:image:height" content="1968" />
+    <meta
+      property="og:image:alt"
+      content="MeactShotNote 在 X 页面中自动拾取多个帖子区域"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="MeactShotNote｜将截图交付给你的 Agent"
+    />
+    <meta
+      name="twitter:description"
+      content="自动拾取社交网站内容区域，并把截图上传到你配置的 Agent API。"
+    />
+    <meta
+      name="twitter:image"
+      content="https://note-screenshot.vercel.app/assets/example/x.png"
+    />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/source-han-sans-cn-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/source-han-sans-cn-bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="返回 MeactShotNote 首页顶部">
+          <img src="assets/logo.svg" width="34" height="34" alt="" />
+          <span>MeactShotNote</span>
+        </a>
+
+        <div class="header-actions">
+          <nav class="site-nav" aria-label="主导航">
+            <a href="#basic">基础功能</a>
+            <a href="#advanced">高阶功能</a>
+            <a class="nav-action" href="#install">安装</a>
+          </nav>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            data-theme-icon="light"
+            aria-label="切换颜色主题"
+            title="切换颜色主题"
+          >
+            <svg
+              class="theme-icon theme-icon-sun"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3.5"></circle>
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"></path>
+              <path
+                d="m5.3 5.3 1.4 1.4m10.6 10.6 1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"
+              ></path>
+            </svg>
+            <svg
+              class="theme-icon theme-icon-moon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">截屏工具</p>
+            <h1 id="hero-title">将截图交付给你的 Agent</h1>
+            <p class="hero-description">
+              自动拾取社交网站里的内容区域，截图完成后上传到你配置的
+              API，交付给你的 Agent 进行处理，少一次拖选，也少一次手动转发。
+            </p>
+            <a class="button button-primary hero-action" href="doc/install.md"
+              >查看安装说明</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section basic-section viewport-section"
+        id="basic"
+        aria-labelledby="basic-title"
+      >
+        <div class="container">
+          <div class="section-heading compact-heading">
+            <h2 id="basic-title">基础功能</h2>
+          </div>
+
+          <div class="basic-grid">
+            <article>
+              <h3>区域截屏</h3>
+              <p>拖选任意区域，截取你需要的画面。</p>
+            </article>
+            <article>
+              <h3>长截屏</h3>
+              <p>选定区域后向下滚动，自动拼接成长图。</p>
+            </article>
+            <article>
+              <h3>文字识别</h3>
+              <p>
+                在本地识别简体中文和英文，内容不上传；结果直接复制到剪贴板，保护隐私。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section advanced-section viewport-section"
+        id="advanced"
+        aria-labelledby="upload-title"
+      >
+        <div class="container">
+          <article class="advanced-screen-grid upload-screen">
+            <div class="advanced-copy">
+              <p class="feature-index">高阶功能</p>
+              <h2 id="upload-title">自动上传到Agent API</h2>
+              <p>
+                在设置中填入 Agent 接收图片的 API 地址。点击「完成」后，图片
+                自动发送，不用先保存、切换窗口，再手动上传。
+              </p>
+            </div>
+
+            <div class="api-showcase">
+              <p class="example-label">截图后的下一步</p>
+              <div
+                class="api-flow"
+                aria-label="截图完成后发送到 API，再交给 Agent"
+              >
+                <span>截图完成</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span>你的 API</span>
+                <span class="flow-arrow" aria-hidden="true">→</span>
+                <span>Agent 助手</span>
+              </div>
+              <p class="feature-note">
+                地址由你配置。只有完成截图时，图片才会发往这个地址。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="section advanced-section advanced-section-alt viewport-section"
+        aria-labelledby="auto-pick-title"
+      >
+        <div class="container">
+          <article class="advanced-screen-grid example-screen">
+            <div class="example-gallery" data-example-gallery>
+              <div
+                class="example-switcher"
+                role="group"
+                aria-label="选择自动拾取示例网站"
+                hidden
+              >
+                <button
+                  type="button"
+                  class="is-active"
+                  aria-pressed="true"
+                  data-src="assets/example/x.png"
+                  data-alt="MeactShotNote 在 X 页面中自动拾取多个帖子区域"
+                  data-caption="X：自动拾取出多个帖子候选区域。"
+                >
+                  x.com
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-src="assets/example/weibo.png"
+                  data-alt="MeactShotNote 在微博页面中自动拾取多个帖子区域"
+                  data-caption="微博：在深色页面中识别连续内容卡片。"
+                >
+                  weibo.com
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-src="assets/example/producthunt.png"
+                  data-alt="MeactShotNote 在 Product Hunt 页面中自动拾取产品条目"
+                  data-caption="Product Hunt：从榜单中拾取独立产品条目。"
+                >
+                  producthunt.com
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-src="assets/example/zhihu.png"
+                  data-alt="MeactShotNote 在知乎页面中自动拾取多个回答卡片"
+                  data-caption="知乎：在深色信息流中区分多个回答区域。"
+                >
+                  zhihu.com
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-src="assets/example/reddit.png"
+                  data-alt="MeactShotNote 在 Reddit 页面中自动拾取多个帖子区域"
+                  data-caption="Reddit：在社区列表中拾取多个帖子卡片。"
+                >
+                  reddit.com
+                </button>
+              </div>
+
+              <div class="example-stage" aria-busy="false">
+                <img
+                  class="example-image"
+                  src="assets/example/x.png"
+                  width="3436"
+                  height="1968"
+                  alt="MeactShotNote 在 X 页面中自动拾取多个帖子区域"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <p class="example-caption" aria-live="polite">
+                X：自动拾取出多个帖子候选区域。
+              </p>
+            </div>
+
+            <div class="advanced-copy">
+              <p class="feature-index">高阶功能 · 自动拾取</p>
+              <h2 id="auto-pick-title">自动拾取帖子区域，不用手动拖拽</h2>
+              <p>
+                按下快捷键，MeactShotNote
+                会预选当前帖子或内容卡片。选区合适就确认，不合适仍可调整或重新框选。
+              </p>
+              <p class="feature-note">
+                当前支持 x.com、weibo.com、producthunt.com、zhihu.com 和
+                reddit.com。自动拾取在本机完成，不读取网页 DOM。
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="section model-section viewport-section"
+        aria-labelledby="model-title"
+      >
+        <div class="container model-screen">
+          <p class="model-proof-meta">Core ML · 本机推理</p>
+          <h2 id="model-title">专门训练的图像模型，在 Mac 本机完成判断。</h2>
+          <p class="model-screen-copy">
+            自动拾取不依赖云端识别，也不会为了选择区域上传页面画面；只有点击「完成」后，截图才会发送到你配置的
+            API。隐私优先，从本机推理开始。
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="section install-section"
+        id="install"
+        aria-labelledby="install-title"
+      >
+        <div class="container install-panel">
+          <div class="install-copy">
+            <h2 id="install-title">把 MeactShotNote 放进菜单栏。</h2>
+            <p>首个公开安装包正在准备中。现在可以先查看首次启动和权限要求。</p>
+          </div>
+          <a class="button button-primary" href="doc/install.md"
+            >查看安装说明</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>MeactShotNote</p>
+        <p>AGPL-3.0-only</p>
+        <a href="doc/install.md">安装说明</a>
+      </div>
+    </footer>
+    <script>
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const themeKey = "meactshotnote-theme";
+
+      const readTheme = () => {
+        try {
+          const savedTheme = localStorage.getItem(themeKey);
+          return savedTheme === "light" || savedTheme === "dark"
+            ? savedTheme
+            : "system";
+        } catch {
+          return "system";
+        }
+      };
+
+      const applyTheme = (theme) => {
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+
+        const isDark =
+          theme === "dark" || (theme === "system" && systemTheme.matches);
+        themeColor.content = isDark ? "#000000" : "#ffffff";
+        themeToggle.setAttribute("data-theme-icon", isDark ? "dark" : "light");
+        const label = isDark ? "切换到浅色主题" : "切换到深色主题";
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.setAttribute("title", label);
+      };
+
+      const saveTheme = (theme) => {
+        try {
+          if (theme === "system") {
+            localStorage.removeItem(themeKey);
+          } else {
+            localStorage.setItem(themeKey, theme);
+          }
+        } catch {
+          // The selected theme still applies for the current page.
+        }
+      };
+
+      if (themeToggle) {
+        let currentTheme = readTheme();
+        applyTheme(currentTheme);
+
+        themeToggle.addEventListener("click", () => {
+          const isDark =
+            currentTheme === "dark" ||
+            (currentTheme === "system" && systemTheme.matches);
+          currentTheme = isDark ? "light" : "dark";
+          saveTheme(currentTheme);
+          applyTheme(currentTheme);
+        });
+
+        systemTheme.addEventListener("change", () => {
+          if (currentTheme === "system") applyTheme("system");
+        });
+      }
+
+      const gallery = document.querySelector("[data-example-gallery]");
+
+      if (gallery) {
+        const switcher = gallery.querySelector(".example-switcher");
+        const stage = gallery.querySelector(".example-stage");
+        const image = gallery.querySelector(".example-image");
+        const caption = gallery.querySelector(".example-caption");
+        const buttons = [...switcher.querySelectorAll("button")];
+
+        switcher.hidden = false;
+
+        for (const button of buttons) {
+          button.addEventListener("click", () => {
+            if (button.getAttribute("aria-pressed") === "true") return;
+
+            for (const item of buttons) {
+              const selected = item === button;
+              item.classList.toggle("is-active", selected);
+              item.setAttribute("aria-pressed", String(selected));
+            }
+
+            stage.setAttribute("aria-busy", "true");
+            image.classList.add("is-loading");
+            image.src = button.dataset.src;
+            image.alt = button.dataset.alt;
+            caption.textContent = button.dataset.caption;
+          });
+        }
+
+        image.addEventListener("load", () => {
+          stage.setAttribute("aria-busy", "false");
+          image.classList.remove("is-loading");
+        });
+
+        image.addEventListener("error", () => {
+          stage.setAttribute("aria-busy", "false");
+          image.classList.remove("is-loading");
+          caption.textContent = "示例加载失败，请刷新后重试。";
+        });
+      }
+    </script>
+  </body>
+</html>

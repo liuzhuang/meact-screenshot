@@ -1,0 +1,30 @@
+{
+  "sourceImage": "TestImages/test_scroll.png",
+  "scale": 2,
+  "expectedPixelWidth": 1064,
+  "expectedPixelHeight": 2446,
+  "heightTolerance": 20,
+  "frames": [
+    {
+      "y": 0,
+      "height": 800,
+      "offset": 0
+    },
+    {
+      "y": 600,
+      "height": 800,
+      "offset": 620
+    },
+    {
+      "y": 1200,
+      "height": 800,
+      "offset": 590
+    },
+    {
+      "y": 1800,
+      "height": 646,
+      "offset": 600,
+      "allowsOffsetStabilization": false
+    }
+  ]
+}

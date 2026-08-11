@@ -1,0 +1,9 @@
+# Copy this file to ../urls.txt before local collection.
+# Keep account-specific feeds, private groups, and collected post URLs out of Git.
+
+https://x.com/home
+https://x.com/OpenAI
+https://weibo.com/hot/weibo/102803
+https://www.zhihu.com/question/19550225
+https://www.reddit.com/r/technology/
+https://www.producthunt.com/topics/artificial-intelligence?order=recent_launches

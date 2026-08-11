@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    name: Build unsigned DMG
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build DMG
+        run: scripts/package-release.sh --build --product-name MeactShotNote --out-dir dist/macos-release
+      - name: Publish GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" \
+            dist/macos-release/MeactShotNote.dmg \
+            dist/macos-release/MeactShotNote.dmg.sha256 \
+            --title "$TAG_NAME" \
+            --notes "Unsigned macOS DMG. On first launch, right-click MeactShotNote.app in Finder and choose Open."

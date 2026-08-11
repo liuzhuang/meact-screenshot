@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.feed-card-dataset.lock
+
+# 真实截图、标签、来源 URL、训练快照和运行产物均不得进入公开仓库。
+/feed_dataset*/
+/feed_train*/
+/feed_validation*/
+/collection_logs/
+/runs/
+/urls*.txt
+/label-studio-tasks*.json
+/yolov8n.pt
+*.pt
+*.onnx
+*.mlpackage/
+.idea/
+.vscode/

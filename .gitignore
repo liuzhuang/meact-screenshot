@@ -1,0 +1,67 @@
+.gradle/
+build/
+dist/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+StitcherKit/.build
+StitcherKit/.swiftpm/
+.swiftpm/
+.kotlin/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### macOS ###
+.DS_Store
+macos-release.env
+*.dmg
+*.dmg.sha256
+
+### Android ###
+*.apk
+*.aab
+*.dex
+*.class
+*.log
+local.properties
+
+### Xcode ###
+xcuserdata/
+*.xcworkspace
+DerivedData/
+*.xcresult
+*.app
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.hmap
+*.ipa
+
+### 安卓
+ScreenshotTile
+
+### Private planning docs ###
+# 长截屏交接文档统一放在 docs/长截屏/，并有意纳入 Git。
+#docs/PRD-*.md
+#docs/cursor/
+#docs/superpowers/
+#docs/工程实践.md
+#scripts/wechat-automation.sh
+#scripts/归档/
+.worktrees/
+
+### Local/private test screenshots ###
+quality-dataset/
+quality-artifacts/
+StitcherKit/Tests/StitcherKitTests/TestImages/*
+!StitcherKit/Tests/StitcherKitTests/TestImages/README.txt
+
+# Auto-region E2E reports contain local page screenshots and diagnostics.
+e2e/auto-region/reports/

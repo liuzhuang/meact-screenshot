@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSServices</key>
+	<array/>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>MeactShotNote 需要此权限来捕捉屏幕内容以进行截图和上传。</string>
+	<key>NSFileProviderDomainUsageDescription</key>
+	<string>MeactShotNote 需要访问文件以保存截图。</string>
+	<key>AutoRegionDiagnosticsEnabled</key>
+	<false/>
+</dict>
+</plist>
