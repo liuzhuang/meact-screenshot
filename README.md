@@ -2,9 +2,17 @@
 
 ![meact-screenshot logo](logo.svg)
 
-`meact-screenshot` 是一款 macOS 菜单栏截屏工具，应用名称为 `MeactShotNote`，支持区域截屏、滚动截屏、OCR、复制、保存和上传。它优先使用 macOS 本机能力，不读取浏览器 DOM，不注入 JavaScript，不把截图交给云端模型识别。
+**截屏工具 · 将截图交付给你的 Agent**
 
-`meact-screenshot` is a macOS menu bar screenshot utility whose app is named `MeactShotNote`. It supports region capture, scrolling capture, OCR, copy, save, and upload. It uses native macOS APIs where possible, does not read browser DOM, does not inject JavaScript, and does not send screenshots to cloud models for recognition.
+`meact-screenshot` 是 `MeactShotNote` 的开源仓库：一款把截图直接交付给 Agent 的 macOS 菜单栏工具。它能自动拾取 x.com、微博、Product Hunt、知乎和 Reddit 的内容区域，也支持区域截屏、长截屏和本地 OCR；完成截图后，可将图片发送到你配置的 API。自动拾取和 OCR 在 Mac 本机完成，不读取网页 DOM，也不依赖云端识别；只有你完成截图并配置了上传地址时，图片才会发送。
+
+[访问官网](https://meact-screenshot.vercel.app/) · [查看安装说明](website/doc/install.md)
+
+**Screenshot utility · Hand captures to your Agent**
+
+`meact-screenshot` is the open-source repository for `MeactShotNote`, a macOS menu bar app that picks content regions on supported social sites, captures regions or scrolling pages, runs OCR locally, and can send the finished image to an API you configure. Region picking and OCR stay on your Mac; an image is sent only after you finish the capture and configure an upload URL.
+
+[Website](https://meact-screenshot.vercel.app/) · [Installation guide](website/doc/install.md)
 
 ## 中文
 
@@ -17,11 +25,23 @@
 
 ### 功能
 
-- 区域截屏和滚动截屏
-- 自动拾取候选截图区域，用户确认后才截屏
-- 使用 macOS Vision 做本机 OCR
-- 复制、保存和可选上传
-- 可回放的拼接测试和诊断工具
+#### 基础功能
+
+- **区域截屏**：拖选任意区域，截取需要的画面。
+- **长截屏**：选定区域后向下滚动，自动拼接成长图。
+- **文字识别**：使用 macOS Vision 在本地识别简体中文和英文，结果直接复制到剪贴板。
+
+#### 自动上传到 Agent API
+
+在设置中填入 Agent 接收图片的 API 地址。点击「完成」后，图片自动发送，不用先保存、切换窗口，再手动上传。
+
+#### 自动拾取帖子区域，不用手动拖拽
+
+按下快捷键，MeactShotNote 会预选当前帖子或内容卡片。选区合适就确认，不合适仍可调整或重新框选。当前支持 x.com、weibo.com、producthunt.com、zhihu.com 和 reddit.com。
+
+#### Core ML · 本机推理
+
+自动拾取使用专门训练的图像模型，在 Mac 本机完成判断。它不读取网页 DOM，也不会为了选择区域上传页面画面；只有点击「完成」后，截图才会发送到你配置的 API。
 
 ### 权限与隐私
 
@@ -30,9 +50,19 @@
 - **上传**：只在用户使用上传流程时发生。
 - **自动拾取区域**：只生成候选区域，仍需要用户确认。
 
+### 技术栈
+
+| 层 | 技术 |
+|----|------|
+| macOS App | Swift、SwiftUI、AppKit、ScreenCaptureKit、Vision、Core ML、URLSession |
+| 截屏与拼接核心 | StitcherKit、Swift Package Manager、XCTest |
+| 模型训练工具 | Python 3.10+、NumPy、Pillow；可选 Ultralytics、ONNX Runtime、coremltools |
+| 官网 | 静态 HTML、CSS、原生 JavaScript；Vercel |
+| CI | GitHub Actions（macos-26、Python 3.10 / 3.12） |
+
 ### 开发
 
-需要 macOS、Xcode 15+ 和 Swift Package Manager。
+macOS App 当前以 macOS 26.2 为 deployment target，需要 Xcode 26.2+；`StitcherKit` 可独立在 macOS 13+ 上构建和测试。
 
 ```bash
 open macosApp/MeactShotNote/MeactShotNote.xcodeproj
@@ -67,7 +97,7 @@ docs/                     公开文档和架构决策
 scripts/                  本地开发、测试和打包脚本
 ```
 
-训练工具的源码和测试已合并到主仓，但历史训练集、来源 URL、采集日志、训练运行目录和权重不随仓库发布。详见 [Feed Card Dataset Builder](model-training/feed-card/README.md)。
+训练工具的源码和测试已合并到主仓，但历史训练集、来源 URL、采集日志、训练运行目录和权重不随仓库发布。App 运行时不读取浏览器 DOM；只有开发者主动运行的离线数据采集器会读取 Chrome DOM geometry。详见 [Feed Card Dataset Builder](model-training/feed-card/README.md)。
 
 更多文档见 [docs/README.md](docs/README.md)。贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请参考 [SECURITY.md](SECURITY.md)。
 
@@ -86,11 +116,23 @@ scripts/                  本地开发、测试和打包脚本
 
 ### Features
 
-- Region capture and scrolling capture
-- Candidate region picking with user confirmation
-- Local OCR through macOS Vision
-- Copy, save, and optional upload
-- Replayable stitching tests and diagnostics
+#### The essentials
+
+- **Region capture**: drag over any area you need.
+- **Scrolling capture**: select a region, scroll, and stitch it into one image.
+- **Text recognition**: recognize Simplified Chinese and English locally with macOS Vision, then copy the result.
+
+#### Send finished captures to your Agent API
+
+Configure the API endpoint that receives images for your Agent. After you click Finish, MeactShotNote sends the image without an extra save, window switch, or manual upload.
+
+#### Pick post regions without manual dragging
+
+Press the shortcut and MeactShotNote proposes the current post or content card. Confirm it, adjust it, or draw a different selection. Supported sites currently include x.com, weibo.com, producthunt.com, zhihu.com, and reddit.com.
+
+#### Core ML · On-device inference
+
+A purpose-trained image model picks regions on your Mac. It does not read browser DOM or upload the page to choose a region; only a finished capture can be sent to the API you configure.
 
 ### Permissions And Privacy
 
@@ -99,9 +141,19 @@ scripts/                  本地开发、测试和打包脚本
 - **Upload**: happens only when you use the upload flow.
 - **Auto region picking**: suggests a region, then waits for confirmation.
 
+### Tech Stack
+
+| Layer | Technologies |
+|-------|--------------|
+| macOS app | Swift, SwiftUI, AppKit, ScreenCaptureKit, Vision, Core ML, URLSession |
+| Capture and stitching core | StitcherKit, Swift Package Manager, XCTest |
+| Model tooling | Python 3.10+, NumPy, Pillow; optional Ultralytics, ONNX Runtime, coremltools |
+| Website | Static HTML, CSS, vanilla JavaScript; Vercel |
+| CI | GitHub Actions (macos-26, Python 3.10 / 3.12) |
+
 ### Development
 
-You need macOS, Xcode 15+, and Swift Package Manager.
+The macOS app currently targets macOS 26.2 and requires Xcode 26.2+. `StitcherKit` can be built and tested independently on macOS 13+.
 
 ```bash
 open macosApp/MeactShotNote/MeactShotNote.xcodeproj
@@ -136,7 +188,7 @@ docs/                     public docs and architecture decisions
 scripts/                  local development, test, and packaging scripts
 ```
 
-The training tools are included as source and tests only. Historical datasets, source URL lists, collection logs, training runs, and weights are excluded. See [Feed Card Dataset Builder](model-training/feed-card/README.md).
+The training tools are included as source and tests only. Historical datasets, source URL lists, collection logs, training runs, and weights are excluded. The app never reads browser DOM at runtime; only the developer-run offline collector reads Chrome DOM geometry. See [Feed Card Dataset Builder](model-training/feed-card/README.md).
 
 See [docs/README.md](docs/README.md) for more docs. Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. See [SECURITY.md](SECURITY.md) for security reporting.
 
