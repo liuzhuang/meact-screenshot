@@ -275,6 +275,7 @@ p {
   color: var(--button-text);
 }
 
+.header-icon-link,
 .theme-toggle {
   width: 38px;
   height: 38px;
@@ -284,9 +285,23 @@ p {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  visibility: hidden;
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
+}
+
+.header-icon-link {
+  text-decoration: none;
+}
+
+.github-icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.theme-toggle {
+  visibility: hidden;
 }
 
 .js .theme-toggle {
@@ -316,6 +331,7 @@ p {
 .install-section,
 .site-footer,
 .basic-grid article,
+.header-icon-link,
 .theme-toggle,
 .example-gallery,
 .example-switcher button,
@@ -327,6 +343,7 @@ p {
     color 180ms ease;
 }
 
+.header-icon-link:hover,
 .theme-toggle:hover {
   background: var(--control-hover);
 }
@@ -399,8 +416,21 @@ p {
   line-height: 1.65;
 }
 
-.hero-action {
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   margin-top: 36px;
+}
+
+.copy-status {
+  flex-basis: 100%;
+  min-height: 1.5em;
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .button {
@@ -430,6 +460,17 @@ p {
 .button-primary:hover {
   background: var(--button-hover);
   color: var(--button-text);
+}
+
+.button-secondary {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button-secondary:hover {
+  background: var(--control-hover);
+  color: var(--text);
 }
 
 .button:active {
@@ -734,6 +775,8 @@ p {
 }
 
 .install-copy {
+  width: 100%;
+  min-width: 0;
   max-width: 760px;
 }
 
@@ -909,6 +952,7 @@ select:focus-visible,
     padding-inline: 12px;
   }
 
+  .header-icon-link,
   .theme-toggle {
     width: 44px;
     height: 44px;
@@ -1040,6 +1084,15 @@ select:focus-visible,
     padding-inline: 7px;
   }
 
+  .site-nav a:not(.nav-action) {
+    display: none;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .hero h1 {
     font-size: 2.75rem;
   }
@@ -1062,6 +1115,7 @@ select:focus-visible,
   .basic-grid article,
   .example-stage,
   .install-panel,
+  .header-icon-link,
   .theme-toggle,
   .example-switcher button {
     border-color: var(--text);

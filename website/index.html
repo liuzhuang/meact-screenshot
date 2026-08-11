@@ -98,6 +98,25 @@
             <a class="nav-action" href="#install">安装</a>
           </nav>
 
+          <a
+            class="header-icon-link"
+            href="https://github.com/liuzhuang/meact-screenshot"
+            aria-label="在 GitHub 查看 meact-screenshot 源码"
+            title="GitHub 源码"
+          >
+            <!-- GitHub mark from Primer Octicons. -->
+            <svg
+              class="github-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"
+              ></path>
+            </svg>
+          </a>
+
           <button
             class="theme-toggle"
             type="button"
@@ -141,11 +160,27 @@
               自动拾取社交网站里的内容区域，截图完成后上传到你配置的
               API，交付给你的 Agent 进行处理，少一次拖选，也少一次手动转发。
             </p>
-            <a
-              class="button button-primary hero-action"
-              href="https://github.com/liuzhuang/meact-screenshot/releases/latest"
-              >前往 Release 下载</a
-            >
+            <div class="hero-actions">
+              <a
+                class="button button-primary"
+                href="https://github.com/liuzhuang/meact-screenshot/releases/latest"
+                >前往 Release 下载</a
+              >
+              <a
+                class="button button-secondary"
+                href="doc/install.md"
+                data-copy-install
+                aria-describedby="copy-install-status"
+                >复制安装说明给 Agent</a
+              >
+              <p
+                class="copy-status"
+                id="copy-install-status"
+                data-copy-status
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
           </div>
         </div>
       </section>
@@ -411,6 +446,42 @@
 
         systemTheme.addEventListener("change", () => {
           if (currentTheme === "system") applyTheme("system");
+        });
+      }
+
+      const copyInstallLink = document.querySelector("[data-copy-install]");
+      const copyInstallStatus = document.querySelector("[data-copy-status]");
+      const agentInstallPrompt = `请帮助我按照官方安装说明在这台 Mac 上安装 MeactShotNote：
+https://meact-screenshot.vercel.app/doc/install.md
+
+安装包和校验文件：
+DMG：https://github.com/liuzhuang/meact-screenshot/releases/latest/download/MeactShotNote.dmg
+SHA-256：https://github.com/liuzhuang/meact-screenshot/releases/latest/download/MeactShotNote.dmg.sha256
+
+1. 先确认设备是 Apple Silicon（arm64），系统为 macOS 26.2 或更高版本。
+2. 下载 DMG 和 SHA-256 文件，运行 shasum -a 256 -c MeactShotNote.dmg.sha256。只有校验通过才继续。
+3. 打开 DMG，将 MeactShotNote.app 拖入“应用程序”。
+4. 该 DMG 未使用 Apple Developer ID 签名；App 仅有 ad-hoc 签名，且未经过 Apple 公证。请引导我在 Finder 中右键应用并选择“打开”。如果仍被阻止，请引导我到“系统设置 > 隐私与安全性 > 安全性”选择“仍要打开”。
+5. 不要关闭 Gatekeeper，不要移除 quarantine 属性，也不要使用 xattr、spctl 等命令绕过系统保护。
+6. 录屏权限必须由我手动授予。请引导我到“系统设置 > 隐私与安全性 > 屏幕与系统音频录制”启用 MeactShotNote，然后重新启动应用。
+
+任何会下载文件或把应用复制到“应用程序”的操作，执行前先向我说明并征得确认。`;
+
+      if (copyInstallLink && copyInstallStatus) {
+        copyInstallLink.addEventListener("click", async (event) => {
+          if (!window.navigator?.clipboard?.writeText) return;
+
+          event.preventDefault();
+
+          try {
+            await window.navigator.clipboard.writeText(agentInstallPrompt);
+            copyInstallStatus.textContent =
+              "安装说明已复制，可以粘贴给你的 Agent。";
+          } catch {
+            copyInstallStatus.textContent =
+              "复制失败，正在打开完整安装说明。";
+            window.location.assign(copyInstallLink.href);
+          }
         });
       }
 
